@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE Geography 評卷模擬器 V3.2</title>
+    <style>
+        body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-radius: 10px; }
+
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 25px; }
+
+        .input-section { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 25px; }
+        .paper-group { flex: 1; min-width: 300px; background: #fff; border: 1px solid #e1e4e8; padding: 20px; border-radius: 8px; }
+        .paper-group h3 { border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0; color: #2980b9; }
+
+        .form-group { margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .form-group label { font-size: 14px; font-weight: 600; }
+
+        /* 修改為 Select 的樣式 */
+        .form-group select {
+            width: 90px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #ccd0d5;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 15px;
+            background-color: #fcfcfc;
+            cursor: pointer;
+        }
+        .form-group select:focus {
+            border-color: #3498db;
+            outline: none;
+            background-color: #fff;
+        }
+
+        .btn-calc { width: 100%; padding: 15px; background-color: #27ae60; color: white; border: none; font-size: 18px; font-weight: bold; cursor: pointer; border-radius: 6px; transition: 0.2s; box-shadow: 0 4px 6px rgba(39, 174, 96, 0.2); }
+        .btn-calc:hover { background-color: #219150; transform: translateY(-1px); }
+
+        .report-box { margin-top: 40px; border: 1px solid #000; display: none; background: #fff; }
+        .header-logo { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px; border-bottom: 1px solid #000; }
+        .report-title { text-align: center; font-weight: bold; font-size: 15px; padding: 10px 0; border-bottom: 1px solid #000; line-height: 1.4; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: "Times New Roman", serif; }
+        th, td { border: 1px solid #000; padding: 8px 4px; text-align: center; vertical-align: middle; }
+        .bg-gray { background-color: #e6e6e6; font-weight: bold; }
+        .section-header { background-color: #d9d9d9; font-weight: bold; }
+        .result-grade { font-size: 24px; font-weight: bold; color: #000; }
+        .watermark { padding: 15px; text-align: center; color: #888; font-size: 12px; background: #fafafa; border-top: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌏 DSE 地理科成績模擬器 V3.2</h2>
+    <p class="subtitle">升級為標準選單 (解決輸入篩選問題) | 2025 Cut-off</p>
+
+    <div class="input-section">
+        <!-- 卷一輸入 -->
+        <div class="paper-group">
+            <h3>卷一 Paper 1 (75%)</h3>
+            <div class="form-group">
+                <label>甲部 MC (20分)</label>
+                <!-- 改用 select 標籤 -->
+                <select id="p1_mc" onchange="updateColor(this)"></select>
+            </div>
+            <div class="form-group">
+                <label>乙部 實地考察 (18分)</label>
+                <select id="p1_field" onchange="updateColor(this)"></select>
+            </div>
+            <div class="form-group">
+                <label>丙部 數據題 Q1 (18分)</label>
+                <select id="p1_data1" onchange="updateColor(this)"></select>
+            </div>
+            <div class="form-group">
+                <label>丙部 數據題 Q2 (18分)</label>
+                <select id="p1_data2" onchange="updateColor(this)"></select>
+            </div>
+            <div class="form-group">
+                <label>丁部 短文章 (12分)</label>
+                <select id="p1_essay" onchange="updateColor(this)"></select>
+            </div>
+        </div>
+
+        <!-- 卷二輸入 -->
+        <div class="paper-group">
+            <h3>卷二 Paper 2 (25%)</h3>
+            <div class="form-group">
+                <label>戊部 數據/技能 (18分)</label>
+                <select id="p2_data" onchange="updateColor(this)"></select>
+            </div>
+            <div class="form-group">
+                <label>己部 短文章 (12分)</label>
+                <select id="p2_essay" onchange="updateColor(this)"></select>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-calc" onclick="generateReport()">生成評卷紀錄 (Generate Report)</button>
+
+    <!-- 模擬報告區域 -->
+    <div id="report-area" class="report-box">
+        <div class="header-logo">
+            <div style="font-weight:bold; font-family: sans-serif;">香港XXXXX局<br>HKEXX</div>
+            <div style="text-align:right; font-family: sans-serif;">考生編號<br>Candidate No.: 2025001</div>
+        </div>
+        <div class="report-title">
+            評卷紀錄 (包括網上評卷系統的評分資料)<br>
+            MARKING RECORDS (INCLUDING DATA FROM THE ON-SCREEN MARKING SYSTEM)<br>
+            <span style="font-size: 16px; margin-top:5px; display:block;">地理 Geography - E</span>
+        </div>
+
+        <table>
+            <tr class="bg-gray">
+                <td style="text-align:left; width: 25%;">卷別 Paper group:</td>
+                <td colspan="5">Paper 1</td>
+                <td colspan="2">Paper 2</td>
+            </tr>
+            <tr class="section-header">
+                <td style="text-align:left;">評卷組 Panel:</td>
+                <td>1A #</td> <td>1B1</td> <td>1C2</td> <td>1C5</td> <td>1D7</td> <td>2E2</td> <td>2F6</td>
+            </tr>
+
+            <tr>
+                <td style="text-align:left;">題目基本得分<br>Question raw mark:</td>
+                <td></td>
+                <td id="disp_p1_field"></td> <td id="disp_p1_data1"></td> <td id="disp_p1_data2"></td> <td id="disp_p1_essay"></td>
+                <td id="disp_p2_data"></td> <td id="disp_p2_essay"></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:left;">分部基本得分 Section raw mark:</td>
+                <td id="raw_mc"></td> <td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+
+            <tr>
+                <td style="text-align:left;">分部調整得分 Section adjusted mark:</td>
+                <td id="adj_mc"></td> <td id="sect_p1_field"></td> <td colspan="2" id="sect_p1_data"></td> <td id="sect_p1_essay"></td>
+                <td id="sect_p2_data"></td> <td id="sect_p2_essay"></td>
+            </tr>
+
+            <tr style="border-top: 2px solid #000;">
+                <td style="text-align:left; font-weight:bold;">卷別調整得分 Paper adjusted mark:</td>
+                <td colspan="5" id="total_adj_p1" style="font-weight:bold; font-size:14px;"></td>
+                <td colspan="2" id="total_adj_p2" style="font-weight:bold; font-size:14px;"></td>
+            </tr>
+
+            <tr style="font-weight:bold;">
+                <td style="text-align:left;">加權卷別得分 Weighted paper mark:</td>
+                <td colspan="5" id="weighted_p1" style="font-size:14px;"></td>
+                <td colspan="2" id="weighted_p2" style="font-size:14px;"></td>
+            </tr>
+
+            <tr class="bg-gray">
+                <td style="text-align:left;">科目得分 Subject mark:</td>
+                <td colspan="7" style="font-size:16px;">
+                    <span id="final_score"></span> (out of 263)
+                </td>
+            </tr>
+            <tr class="bg-gray">
+                <td style="text-align:left;">科目等級 Subject level:</td>
+                <td colspan="7" class="result-grade" id="final_grade"></td>
+            </tr>
+        </table>
+
+        <div class="watermark">
+            <b>計算依據：</b> 2025/263 評分表 (5*=169, 4=124)<br># = 多項選擇題 Multiple-choice questions
+        </div>
+    </div>
+</div>
+
+<script>
+    // 自動生成下拉選單選項 (0-Max)
+    function populateSelect(id, max, defaultVal) {
+        let select = document.getElementById(id);
+        select.innerHTML = "";
+        for (let i = max; i >= 0; i--) {
+            let option = document.createElement("option");
+            option.value = i;
+            option.text = i;
+            if (i === defaultVal) option.selected = true;
+            select.appendChild(option);
+        }
+    }
+
+    // 初始化所有選單
+    window.onload = function() {
+        populateSelect('p1_mc', 20, 17);
+        populateSelect('p1_field', 18, 14);
+        populateSelect('p1_data1', 18, 15);
+        populateSelect('p1_data2', 18, 13);
+        populateSelect('p1_essay', 12, 8);
+        populateSelect('p2_data', 18, 18);
+        populateSelect('p2_essay', 12, 10);
+    };
+
+    function updateColor(select) {
+        // 簡單的視覺回饋
+        select.style.borderColor = "#3498db";
+    }
+
+    function generateReport() {
+        // 1. 獲取輸入
+        let p1_mc = parseInt(document.getElementById('p1_mc').value);
+        let p1_field = parseInt(document.getElementById('p1_field').value);
+        let p1_data1 = parseInt(document.getElementById('p1_data1').value);
+        let p1_data2 = parseInt(document.getElementById('p1_data2').value);
+        let p1_essay = parseInt(document.getElementById('p1_essay').value);
+        let p2_data = parseInt(document.getElementById('p2_data').value);
+        let p2_essay = parseInt(document.getElementById('p2_essay').value);
+
+        // 3. 卷一複雜計算 (內部加權)
+        let p1_mc_weighted_internal = p1_mc * 1.2;
+        let p1_others = p1_field + p1_data1 + p1_data2 + p1_essay;
+        let p1_adjusted_calc = p1_mc_weighted_internal + p1_others;
+        let p1_adjusted_final = Math.round(p1_adjusted_calc);
+
+        // 4. 卷一外部放大 (倍率: 2.257)
+        let p1_multiplier = 158 / 70;
+        if (p1_adjusted_final === 0) p1_multiplier = 2.257;
+        let p1_final_weighted = Math.round(p1_adjusted_final * p1_multiplier);
+
+        // 5. 卷二計算 (倍率: 2.0)
+        let p2_raw_total = p2_data + p2_essay;
+        let p2_adjusted_final = p2_raw_total;
+        let p2_final_weighted = p2_raw_total * 2;
+
+        // 6. 總分與等級
+        let total_score = p1_final_weighted + p2_final_weighted;
+
+        let grade = "1";
+        if (total_score >= 189) grade = "5**";
+        else if (total_score >= 169) grade = "5*";
+        else if (total_score >= 140) grade = "5";
+        else if (total_score >= 124) grade = "4";
+        else if (total_score >= 101) grade = "3";
+        else if (total_score >= 77)  grade = "2";
+        else grade = "1";
+
+        // 7. 更新介面
+        document.getElementById('disp_p1_field').innerHTML = p1_field + " M1<br>(out of 18)";
+        document.getElementById('disp_p1_data1').innerHTML = p1_data1 + " M1<br>(out of 18)";
+        document.getElementById('disp_p1_data2').innerHTML = p1_data2 + " M1<br>(out of 18)";
+        document.getElementById('disp_p1_essay').innerHTML = p1_essay + " M1<br>(out of 12)";
+        document.getElementById('disp_p2_data').innerHTML = p2_data + " M1<br>(out of 18)";
+        document.getElementById('disp_p2_essay').innerHTML = p2_essay + " M1<br>(out of 12)";
+
+        document.getElementById('raw_mc').innerHTML = p1_mc + "<br>(out of 20)";
+        document.getElementById('adj_mc').innerText = p1_mc;
+
+        document.getElementById('sect_p1_field').innerText = p1_field;
+        document.getElementById('sect_p1_data').innerText = p1_data1 + p1_data2;
+        document.getElementById('sect_p1_essay').innerText = p1_essay;
+        document.getElementById('sect_p2_data').innerText = p2_data;
+        document.getElementById('sect_p2_essay').innerText = p2_essay;
+
+        document.getElementById('total_adj_p1').innerText = p1_adjusted_final;
+        document.getElementById('total_adj_p2').innerText = p2_adjusted_final;
+
+        document.getElementById('weighted_p1').innerText = p1_final_weighted;
+        document.getElementById('weighted_p2').innerText = p2_final_weighted;
+
+        document.getElementById('final_score').innerText = total_score;
+        document.getElementById('final_grade').innerText = grade;
+
+        document.getElementById('report-area').style.display = "block";
+        document.getElementById('report-area').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
